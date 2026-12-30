@@ -10,6 +10,7 @@ required_files=(
   "app/dnyaos-effects-autostart.desktop"
   "app/dnyaos-widgets-autostart.desktop"
   "launchers/File-Manager.desktop"
+  "launchers/Terminal.desktop"
   "launchers/Web-Browser.desktop"
   "launchers/whatsapp-web.desktop"
   "launchers/snapchat-web.desktop"
@@ -19,6 +20,7 @@ required_files=(
   "theme/wallpaper.svg"
   "theme/ladybug.svg"
   "theme/xfce4-desktop.xml"
+  "theme/xfwm4.xml"
   "theme/xsettings.xml"
 )
 for file in "${required_files[@]}"; do
@@ -30,8 +32,14 @@ grep -Fq 'config/includes.chroot/etc/skel/.config/plank/dock1/launchers' build-d
 grep -Fq 'theme/plank-launchers/*.dockitem' build-dnyaos.sh || { echo "Plank dock item files are not copied by the build." >&2; exit 1; }
 grep -Fq 'dnyaos-birthday --autostart' app/dnyaos-birthday-autostart.desktop || { echo "Birthday autostart command is missing." >&2; exit 1; }
 grep -Fq 'firefox-esr --new-window https://www.youtube.com/' launchers/youtube-web.desktop || { echo "YouTube launcher command is missing." >&2; exit 1; }
+grep -Fq 'name="use_compositing" type="bool" value="false"' theme/xfwm4.xml || { echo "XFWM4 compositor must be disabled when Picom is used." >&2; exit 1; }
+grep -Fq 'NoDisplay=true' app/dnyaos-birthday-preview.desktop || { echo "Birthday preview shortcut should remain hidden from the app menu." >&2; exit 1; }
+if grep -Fq 'dnyaos-security.list.chroot' build-dnyaos.sh; then
+  echo "Do not add a second security source when live-build --security is enabled." >&2
+  exit 1
+fi
 
-for item in firefox files whatsapp-web snapchat-web youtube-web vlc; do
+for item in firefox files whatsapp-web snapchat-web youtube-web vlc terminal; do
   test -s "theme/plank-launchers/$item.dockitem" || { echo "Missing Plank dock item: $item" >&2; exit 1; }
 done
 
