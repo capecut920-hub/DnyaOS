@@ -12,13 +12,6 @@ RED = "#e52b43"
 WHITE = "#f3f8ff"
 MUTED = "#a8bed0"
 
-GREETING = (
-    "Happy Birthday, Dnyanada! 🎂\n"
-    "Another year. Another adventure.\n"
-    "BMW vibes × Ladybug magic\n"
-    "DnyaOS Birthday Edition · 26 October"
-)
-
 def draw_ladybug(canvas, x, y, scale=1.0):
     r = 34 * scale
     canvas.create_oval(x-r-7, y-r-7, x+r+7, y+r+7, fill="#162536", outline=BLUE, width=2)
@@ -39,7 +32,7 @@ def show_locked_screen():
     root.resizable(False,False)
     tk.Label(root,text="DnyaOS  /  BIRTHDAY EDITION",bg=BG,fg=BLUE,font=("DejaVu Sans",13,"bold")).pack(pady=(26,10))
     tk.Label(root,text="The birthday greeting unlocks on 26 October.",bg=BG,fg=WHITE,font=("DejaVu Sans",12)).pack(pady=5)
-    tk.Label(root,text="Use “Preview Birthday Screen” to see it now.",bg=BG,fg=MUTED,font=("DejaVu Sans",10)).pack(pady=4)
+    tk.Label(root,text="For a private preview, run dnyaos-birthday --preview in Terminal.",bg=BG,fg=MUTED,font=("DejaVu Sans",9)).pack(pady=4)
     ttk.Button(root,text="Close",command=root.destroy).pack(pady=16)
     root.mainloop()
 
@@ -47,7 +40,7 @@ def show_greeting():
     root=tk.Tk()
     root.title("DnyaOS Birthday Edition")
     root.geometry("820x500")
-    root.minsize(640,420)
+    root.minsize(720,420)
     root.configure(bg=BG)
     outer=tk.Frame(root,bg=BG,padx=2,pady=2)
     outer.pack(fill="both",expand=True)
@@ -59,7 +52,7 @@ def show_greeting():
     hero=tk.Canvas(outer,bg=BG,highlightthickness=0,height=290)
     hero.pack(fill="both",expand=True,padx=24,pady=(16,4))
     hero.create_text(20,20,text="ANOTHER YEAR. ANOTHER ADVENTURE.",anchor="nw",fill=BLUE,font=("DejaVu Sans",10,"bold"))
-    draw_ladybug(hero,690,112,1.45)
+    draw_ladybug(hero,600,112,1.25)
     hero.create_text(20,72,text="Happy Birthday, Dnyanada! 🎂",anchor="nw",fill=WHITE,font=("DejaVu Sans",24,"bold"))
     hero.create_text(22,128,text="BMW vibes × Ladybug magic",anchor="nw",fill=CYAN,font=("DejaVu Sans",15,"bold"))
     hero.create_text(22,172,text="DnyaOS Birthday Edition · 26 October",anchor="nw",fill=MUTED,font=("DejaVu Sans",11))

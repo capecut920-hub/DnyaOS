@@ -44,6 +44,17 @@ class DnyaOSDesktopConfigTests(unittest.TestCase):
                 else:
                     self.assertTrue((ROOT / "launchers" / target).is_file())
 
+    def test_all_required_runtime_packages_are_included(self):
+        packages = set(self.read("package-lists/dnyaos.list.chroot").split())
+        for package in (
+            "firefox-esr", "thunar", "xfce4-terminal", "plank",
+            "picom", "conky-all", "playerctl", "vlc",
+            "network-manager", "network-manager-gnome",
+            "pipewire", "wireplumber", "python3-tk",
+        ):
+            with self.subTest(package=package):
+                self.assertIn(package, packages)
+
     def test_build_copies_dock_items_and_desktop_launchers(self):
         script = self.read("build-dnyaos.sh")
         self.assertIn("theme/plank-launchers/*.dockitem", script)
@@ -56,6 +67,14 @@ class DnyaOSDesktopConfigTests(unittest.TestCase):
         self.assertIn("picom --config /etc/xdg/picom.conf", self.read("app/dnyaos-effects-autostart.desktop"))
         self.assertIn("xfwm4.xml", script)
         self.assertIn('name="use_compositing" type="bool" value="false"', xfwm)
+        self.assertIn('backend = "xrender";', self.read("theme/picom.conf"))
+        self.assertIn("vsync = false;", self.read("theme/picom.conf"))
+
+    def test_conky_uses_desktop_layer_and_lower_refresh_rate(self):
+        conky = self.read("theme/dnyaos-widgets.conf")
+        self.assertIn("own_window_type = 'desktop'", conky)
+        self.assertIn("update_interval = 2.0", conky)
+        self.assertNotIn("own_window_type = 'normal'", conky)
 
     def test_security_repository_is_not_duplicated(self):
         script = self.read("build-dnyaos.sh")
@@ -74,6 +93,7 @@ class DnyaOSDesktopConfigTests(unittest.TestCase):
         self.assertIn("cp app/dnyaos-birthday.desktop config/includes.chroot/etc/skel/Desktop/", script)
         self.assertNotIn("dnyaos-birthday-preview.desktop config/includes.chroot/etc/skel/Desktop/", script)
         self.assertIn("NoDisplay=true", preview)
+        self.assertIn("dnyaos-birthday --preview in Terminal", app)
 
     def test_birthday_python_source_compiles(self):
         compile(self.read("app/dnyaos-birthday"), "app/dnyaos-birthday", "exec")
