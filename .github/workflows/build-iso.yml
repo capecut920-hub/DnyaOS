@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Validate DnyaOS configuration
+        run: bash ./tests/validate-config.sh
       - name: Build bootable ISO
         run: |
           chmod +x ./build-dnyaos.sh
