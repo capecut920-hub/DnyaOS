@@ -52,7 +52,7 @@ cp -aL /usr/share/live/build/bootloaders/isolinux config/bootloaders/isolinux
 cp -aL /usr/share/live/build/bootloaders/syslinux_common config/bootloaders/syslinux_common
 cp -aL /usr/share/live/build/bootloaders/syslinux config/bootloaders/syslinux
 
-mkdir -p config/package-lists config/archives config/includes.chroot/etc/skel/Desktop config/includes.chroot/etc/skel/.config/autostart config/includes.chroot/etc/skel/.config/plank/dock1/launchers config/includes.chroot/usr/local/bin \
+mkdir -p config/package-lists config/includes.chroot/etc/skel/Desktop config/includes.chroot/etc/skel/.config/autostart config/includes.chroot/etc/skel/.config/plank/dock1/launchers config/includes.chroot/usr/local/bin \
   config/includes.chroot/usr/share/applications \
   config/includes.chroot/usr/share/backgrounds/dnyaos \
   config/includes.chroot/usr/share/pixmaps \
@@ -62,11 +62,10 @@ mkdir -p config/package-lists config/archives config/includes.chroot/etc/skel/De
   config/includes.chroot/etc/xdg
 
 cp package-lists/dnyaos.list.chroot config/package-lists/dnyaos.list.chroot
-cp config-templates/dnyaos-security.list.chroot config/archives/dnyaos-security.list.chroot
 cp app/dnyaos-birthday config/includes.chroot/usr/local/bin/dnyaos-birthday
 chmod 0755 config/includes.chroot/usr/local/bin/dnyaos-birthday
 cp app/dnyaos-birthday.desktop app/dnyaos-birthday-preview.desktop config/includes.chroot/usr/share/applications/
-cp app/dnyaos-birthday.desktop app/dnyaos-birthday-preview.desktop config/includes.chroot/etc/skel/Desktop/
+cp app/dnyaos-birthday.desktop config/includes.chroot/etc/skel/Desktop/
 chmod 0755 config/includes.chroot/etc/skel/Desktop/*.desktop
 cp app/dnyaos-birthday-autostart.desktop config/includes.chroot/etc/skel/.config/autostart/dnyaos-birthday.desktop
 cp app/dnyaos-dock-autostart.desktop app/dnyaos-effects-autostart.desktop app/dnyaos-widgets-autostart.desktop config/includes.chroot/etc/skel/.config/autostart/
@@ -80,6 +79,7 @@ cp theme/ladybug.svg config/includes.chroot/usr/share/pixmaps/dnyaos.svg
 cp theme/lightdm-gtk-greeter.conf config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf
 cp theme/xfce4-desktop.xml config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
 cp theme/xsettings.xml config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+cp theme/xfwm4.xml config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
 cp launchers/*.desktop config/includes.chroot/usr/share/applications/
 cp launchers/*.desktop config/includes.chroot/etc/skel/Desktop/
 chmod 0755 config/includes.chroot/etc/skel/Desktop/*.desktop
