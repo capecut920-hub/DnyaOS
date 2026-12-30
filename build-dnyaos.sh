@@ -41,7 +41,7 @@ lb config \
   --archive-areas "main contrib non-free-firmware" \
   --firmware-chroot true \
   --firmware-binary true \
-  --security false \
+  --security true \
   --apt-recommends true \
   --iso-application "DnyaOS Live" \
   --iso-publisher "DnyaOS Project" \
@@ -52,7 +52,7 @@ cp -aL /usr/share/live/build/bootloaders/isolinux config/bootloaders/isolinux
 cp -aL /usr/share/live/build/bootloaders/syslinux_common config/bootloaders/syslinux_common
 cp -aL /usr/share/live/build/bootloaders/syslinux config/bootloaders/syslinux
 
-mkdir -p config/package-lists config/archives config/includes.chroot/etc/skel/Desktop config/includes.chroot/etc/skel/.config/autostart config/includes.chroot/usr/local/bin \
+mkdir -p config/package-lists config/archives config/includes.chroot/etc/skel/Desktop config/includes.chroot/etc/skel/.config/autostart config/includes.chroot/etc/skel/.config/plank/dock1/launchers config/includes.chroot/usr/local/bin \
   config/includes.chroot/usr/share/applications \
   config/includes.chroot/usr/share/backgrounds/dnyaos \
   config/includes.chroot/usr/share/pixmaps \
@@ -67,8 +67,10 @@ cp app/dnyaos-birthday config/includes.chroot/usr/local/bin/dnyaos-birthday
 chmod 0755 config/includes.chroot/usr/local/bin/dnyaos-birthday
 cp app/dnyaos-birthday.desktop app/dnyaos-birthday-preview.desktop config/includes.chroot/usr/share/applications/
 cp app/dnyaos-birthday.desktop app/dnyaos-birthday-preview.desktop config/includes.chroot/etc/skel/Desktop/
+chmod 0755 config/includes.chroot/etc/skel/Desktop/*.desktop
 cp app/dnyaos-birthday-autostart.desktop config/includes.chroot/etc/skel/.config/autostart/dnyaos-birthday.desktop
 cp app/dnyaos-dock-autostart.desktop app/dnyaos-effects-autostart.desktop app/dnyaos-widgets-autostart.desktop config/includes.chroot/etc/skel/.config/autostart/
+cp theme/plank-launchers/*.dockitem config/includes.chroot/etc/skel/.config/plank/dock1/launchers/
 cp theme/picom.conf config/includes.chroot/etc/xdg/picom.conf
 cp theme/dnyaos-widgets.conf config/includes.chroot/etc/xdg/dnyaos-widgets.conf
 cp theme/index.theme config/includes.chroot/usr/share/themes/DnyaOS/index.theme
