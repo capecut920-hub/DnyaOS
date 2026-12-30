@@ -17,6 +17,7 @@ The workflow builds a Debian 13 (Trixie) live image with XFCE. It does not write
 - XFCE with a dark DnyaOS theme and custom ladybug wallpaper/branding.
 - Plank dock for a cleaner, centered app launcher.
 - Picom compositor for window shadows and supported transparency effects.
+- Conky glass-style status panel with clock, uptime, CPU/RAM/disk graphs, top processes and Playerctl metadata.
 - VLC and Playerctl for local music playback and media-key/control integration where supported.
 - Firefox ESR launchers for WhatsApp Web and Snapchat Web.
 
