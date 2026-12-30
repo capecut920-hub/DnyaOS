@@ -31,7 +31,7 @@ class DnyaOSDesktopConfigTests(unittest.TestCase):
                 content = dock_item.read_text(encoding="utf-8")
                 self.assertIn("[PlankItemsDockItemPreferences]", content)
                 match = re.search(
-                    r"(?m)^Launcher=file:///usr/share/applications/([^\\n]+)$",
+                    r"(?m)^Launcher=file:///usr/share/applications/([^\n]+)$",
                     content,
                 )
                 self.assertIsNotNone(match)
