@@ -78,6 +78,7 @@ cp theme/wallpaper.svg config/includes.chroot/usr/share/backgrounds/dnyaos/wallp
 cp theme/ladybug.svg config/includes.chroot/usr/share/pixmaps/dnyaos.svg
 cp theme/lightdm-gtk-greeter.conf config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf
 cp theme/xfce4-desktop.xml config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
+cp theme/xfce4-panel.xml config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
 cp theme/xsettings.xml config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 cp theme/xfwm4.xml config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
 cp launchers/*.desktop config/includes.chroot/usr/share/applications/

@@ -1,6 +1,7 @@
 import pathlib
 import re
 import unittest
+import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -51,6 +52,7 @@ class DnyaOSDesktopConfigTests(unittest.TestCase):
             "picom", "conky-all", "playerctl", "vlc",
             "network-manager", "network-manager-gnome",
             "pipewire", "wireplumber", "python3-tk",
+            "xfce4-panel", "xfce4-whiskermenu-plugin",
         ):
             with self.subTest(package=package):
                 self.assertIn(package, packages)
@@ -60,6 +62,24 @@ class DnyaOSDesktopConfigTests(unittest.TestCase):
         self.assertIn("theme/plank-launchers/*.dockitem", script)
         self.assertIn("cp launchers/*.desktop", script)
         self.assertIn("config/includes.chroot/etc/skel/.config/plank/dock1/launchers", script)
+
+    def test_custom_xfce_panel_is_valid_and_all_plugins_are_installed(self):
+        panel_path = ROOT / "theme" / "xfce4-panel.xml"
+        root = ET.parse(panel_path).getroot()
+        panel = root.find("./property[@name='panels']/property[@name='panel-1']")
+        self.assertIsNotNone(panel)
+        ids = [
+            node.attrib["value"]
+            for node in panel.findall("./property[@name='plugin-ids']/value")
+        ]
+        plugins = root.findall("./property[@name='plugins']/property")
+        plugin_ids = [node.attrib["name"].removeprefix("plugin-") for node in plugins]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(set(ids), set(plugin_ids))
+        plugin_types = {node.attrib.get("value") for node in plugins}
+        self.assertTrue({"whiskermenu", "tasklist", "separator", "systray", "clock", "actions"}.issubset(plugin_types))
+        script = self.read("build-dnyaos.sh")
+        self.assertIn("cp theme/xfce4-panel.xml", script)
 
     def test_picom_and_xfwm_do_not_both_composite(self):
         script = self.read("build-dnyaos.sh")

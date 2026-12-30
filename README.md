@@ -1,6 +1,6 @@
 # DnyaOS
 
-DnyaOS is a Debian Live customization with XFCE, a dark blue/cyan theme, red accents, ladybug branding, a Plank dock, transparent status widgets and a date-aware birthday greeting.
+DnyaOS is a Debian Live customization with XFCE, a dark blue/cyan theme, red accents, ladybug branding, a custom top panel, a Plank dock, transparent status widgets and a date-aware birthday greeting.
 
 **This repository contains the build source, not a prebuilt ISO.** A real ISO is produced only after the GitHub Actions build succeeds.
 
@@ -15,6 +15,7 @@ The workflow builds a Debian 13 (Trixie) amd64 live image with XFCE. Live-build 
 
 ## Desktop experience
 - XFCE with the DnyaOS dark theme, custom ladybug branding and original vector wallpaper.
+- A custom dark top panel with the DnyaOS application menu, open-window list, system tray, date/time and session actions.
 - A pre-populated Plank dock with Firefox, Files, WhatsApp Web, Snapchat Web, YouTube, VLC and Terminal.
 - Picom provides window shadows and supported transparency effects. XFWM4 compositing is disabled so two compositors do not compete.
 - Conky status panel with clock, uptime, CPU/RAM/disk usage, top processes and Playerctl media metadata.

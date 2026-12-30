@@ -20,6 +20,7 @@ required_files=(
   "theme/wallpaper.svg"
   "theme/ladybug.svg"
   "theme/xfce4-desktop.xml"
+  "theme/xfce4-panel.xml"
   "theme/xfwm4.xml"
   "theme/xsettings.xml"
 )
@@ -30,6 +31,7 @@ done
 grep -Fq -- '--security true' build-dnyaos.sh || { echo "Debian security updates are not enabled in live-build." >&2; exit 1; }
 grep -Fq 'config/includes.chroot/etc/skel/.config/plank/dock1/launchers' build-dnyaos.sh || { echo "Plank launchers are not installed into the live user's profile." >&2; exit 1; }
 grep -Fq 'theme/plank-launchers/*.dockitem' build-dnyaos.sh || { echo "Plank dock item files are not copied by the build." >&2; exit 1; }
+grep -Fq 'cp theme/xfce4-panel.xml' build-dnyaos.sh || { echo "Custom XFCE panel configuration is not installed." >&2; exit 1; }
 grep -Fq 'dnyaos-birthday --autostart' app/dnyaos-birthday-autostart.desktop || { echo "Birthday autostart command is missing." >&2; exit 1; }
 grep -Fq 'firefox-esr --new-window https://www.youtube.com/' launchers/youtube-web.desktop || { echo "YouTube launcher command is missing." >&2; exit 1; }
 grep -Fq 'name="use_compositing" type="bool" value="false"' theme/xfwm4.xml || { echo "XFWM4 compositor must be disabled when Picom is used." >&2; exit 1; }
