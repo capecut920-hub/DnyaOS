@@ -20,8 +20,13 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Validate DnyaOS configuration
-        run: bash ./tests/validate-config.sh
+      - name: Run regression tests
+        run: |
+          apt-get update
+          apt-get install -y python3
+          python3 -m unittest discover -s tests -p 'test_*.py' -v
+          bash -n ./build-dnyaos.sh ./tests/validate-config.sh
+          bash ./tests/validate-config.sh
       - name: Build bootable ISO
         run: |
           chmod +x ./build-dnyaos.sh
