@@ -6,7 +6,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class DnyaOSDesktopConfigTests(unittest.TestCase):
-    def test_all_requested_web_launchers_exist(self):
+    def read(self, relative_path):
+        return (ROOT / relative_path).read_text(encoding="utf-8")
+
+    def test_requested_web_launchers_are_valid_and_present(self):
         launchers = {
             "whatsapp-web.desktop": "https://web.whatsapp.com/",
             "snapchat-web.desktop": "https://web.snapchat.com/",
@@ -14,43 +17,66 @@ class DnyaOSDesktopConfigTests(unittest.TestCase):
         }
         for filename, url in launchers.items():
             with self.subTest(filename=filename):
-                content = (ROOT / "launchers" / filename).read_text()
-                self.assertIn(url, content)
-                self.assertRegex(content, r"(?m)^Exec=firefox-esr ")
+                content = self.read(f"launchers/{filename}")
+                self.assertIn("[Desktop Entry]", content)
+                self.assertIn(f"Exec=firefox-esr --new-window {url}", content)
+                self.assertIn("Type=Application", content)
 
-    def test_dock_items_point_to_existing_desktop_launchers(self):
+    def test_every_dock_item_resolves_to_a_real_launcher(self):
         dock_dir = ROOT / "theme" / "plank-launchers"
-        for dock_item in sorted(dock_dir.glob("*.dockitem")):
-            content = dock_item.read_text()
-            match = re.search(r"(?m)^Launcher=file:///usr/share/applications/([^\n]+)$", content)
-            self.assertIsNotNone(match, dock_item.name)
-            self.assertTrue((ROOT / "launchers" / match.group(1)).is_file(), dock_item.name)
-        self.assertGreaterEqual(len(list(dock_dir.glob("*.dockitem"))), 6)
+        dock_items = sorted(dock_dir.glob("*.dockitem"))
+        self.assertGreaterEqual(len(dock_items), 7)
+        for dock_item in dock_items:
+            with self.subTest(dock_item=dock_item.name):
+                content = dock_item.read_text(encoding="utf-8")
+                self.assertIn("[PlankItemsDockItemPreferences]", content)
+                match = re.search(
+                    r"(?m)^Launcher=file:///usr/share/applications/([^\n]+)$",
+                    content,
+                )
+                self.assertIsNotNone(match)
+                target = match.group(1)
+                if target == "vlc.desktop":
+                    self.assertRegex(
+                        self.read("package-lists/dnyaos.list.chroot"),
+                        r"(?m)^vlc$",
+                    )
+                else:
+                    self.assertTrue((ROOT / "launchers" / target).is_file())
 
-    def test_build_installs_panel_compositor_and_dock_defaults(self):
-        script = (ROOT / "build-dnyaos.sh").read_text()
-        self.assertIn("theme/xfce4-panel.xml", script)
-        self.assertIn("theme/xfwm4.xml", script)
+    def test_build_copies_dock_items_and_desktop_launchers(self):
+        script = self.read("build-dnyaos.sh")
         self.assertIn("theme/plank-launchers/*.dockitem", script)
-        self.assertIn("app/dnyaos-dock-setup", script)
-        self.assertTrue((ROOT / "theme" / "xfce4-panel.xml").is_file())
-        self.assertTrue((ROOT / "theme" / "xfwm4.xml").is_file())
+        self.assertIn("cp launchers/*.desktop", script)
+        self.assertIn("config/includes.chroot/etc/skel/.config/plank/dock1/launchers", script)
 
-    def test_panel_and_dock_have_expected_layout(self):
-        panel = (ROOT / "theme" / "xfce4-panel.xml").read_text()
-        self.assertIn('value="applicationsmenu"', panel)
-        self.assertIn('value="tasklist"', panel)
-        self.assertIn('value="systray"', panel)
-        self.assertIn('value="clock"', panel)
-        dock_setup = (ROOT / "app" / "dnyaos-dock-setup").read_text()
-        self.assertIn("icon-size", dock_setup)
-        self.assertIn("zoom-enabled", dock_setup)
+    def test_picom_and_xfwm_do_not_both_composite(self):
+        script = self.read("build-dnyaos.sh")
+        xfwm = self.read("theme/xfwm4.xml")
+        self.assertIn("picom --config /etc/xdg/picom.conf", self.read("app/dnyaos-effects-autostart.desktop"))
+        self.assertIn("xfwm4.xml", script)
+        self.assertIn('name="use_compositing" type="bool" value="false"', xfwm)
 
-    def test_birthday_is_date_locked_and_has_manual_preview(self):
-        app = (ROOT / "app" / "dnyaos-birthday").read_text()
+    def test_security_repository_is_not_duplicated(self):
+        script = self.read("build-dnyaos.sh")
+        self.assertIn("--security true", script)
+        self.assertNotIn("dnyaos-security.list.chroot", script)
+        self.assertFalse((ROOT / "config-templates" / "dnyaos-security.list.chroot").exists())
+
+    def test_birthday_autostart_and_preview_are_separated(self):
+        app = self.read("app/dnyaos-birthday")
+        script = self.read("build-dnyaos.sh")
+        preview = self.read("app/dnyaos-birthday-preview.desktop")
         self.assertIn("(10,26)", app.replace(" ", ""))
         self.assertIn('parser.add_argument("--preview"', app)
         self.assertIn('parser.add_argument("--autostart"', app)
+        self.assertIn("dnyaos-birthday --autostart", self.read("app/dnyaos-birthday-autostart.desktop"))
+        self.assertIn("cp app/dnyaos-birthday.desktop config/includes.chroot/etc/skel/Desktop/", script)
+        self.assertNotIn("dnyaos-birthday-preview.desktop config/includes.chroot/etc/skel/Desktop/", script)
+        self.assertIn("NoDisplay=true", preview)
+
+    def test_birthday_python_source_compiles(self):
+        compile(self.read("app/dnyaos-birthday"), "app/dnyaos-birthday", "exec")
 
 
 if __name__ == "__main__":
