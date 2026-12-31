@@ -1,3 +1,4 @@
+import configparser
 import pathlib
 import re
 import unittest
@@ -9,6 +10,17 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 class DnyaOSDesktopConfigTests(unittest.TestCase):
     def read(self, relative_path):
         return (ROOT / relative_path).read_text(encoding="utf-8")
+
+    def test_all_desktop_launchers_have_required_entry_fields(self):
+        for launcher_path in sorted((ROOT / "launchers").glob("*.desktop")):
+            with self.subTest(launcher=launcher_path.name):
+                parser = configparser.ConfigParser(interpolation=None, strict=False)
+                parser.read(launcher_path, encoding="utf-8")
+                self.assertIn("Desktop Entry", parser)
+                entry = parser["Desktop Entry"]
+                self.assertEqual(entry.get("Type"), "Application")
+                self.assertTrue(entry.get("Name", "").strip())
+                self.assertTrue(entry.get("Exec", "").strip())
 
     def test_requested_web_launchers_are_valid_and_present(self):
         launchers = {
