@@ -64,6 +64,8 @@ mkdir -p config/package-lists config/includes.chroot/etc/skel/Desktop config/inc
 cp package-lists/dnyaos.list.chroot config/package-lists/dnyaos.list.chroot
 cp app/dnyaos-birthday config/includes.chroot/usr/local/bin/dnyaos-birthday
 chmod 0755 config/includes.chroot/usr/local/bin/dnyaos-birthday
+cp app/dnyaos-media-center config/includes.chroot/usr/local/bin/dnyaos-media-center
+chmod 0755 config/includes.chroot/usr/local/bin/dnyaos-media-center
 cp app/dnyaos-birthday.desktop app/dnyaos-birthday-preview.desktop config/includes.chroot/usr/share/applications/
 cp app/dnyaos-birthday.desktop config/includes.chroot/etc/skel/Desktop/
 chmod 0755 config/includes.chroot/etc/skel/Desktop/*.desktop

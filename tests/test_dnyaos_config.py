@@ -118,6 +118,27 @@ class DnyaOSDesktopConfigTests(unittest.TestCase):
     def test_birthday_python_source_compiles(self):
         compile(self.read("app/dnyaos-birthday"), "app/dnyaos-birthday", "exec")
 
+    def test_interactive_media_remote_is_installed_and_has_controls(self):
+        app = self.read("app/dnyaos-media-center")
+        launcher = self.read("launchers/dnyaos-media-center.desktop")
+        script = self.read("build-dnyaos.sh")
+        packages = set(self.read("package-lists/dnyaos.list.chroot").split())
+        compile(app, "app/dnyaos-media-center", "exec")
+        self.assertIn('"previous"', app)
+        self.assertIn('"play-pause"', app)
+        self.assertIn('"next"', app)
+        self.assertIn("playerctl", app)
+        self.assertIn("Exec=/usr/local/bin/dnyaos-media-center", launcher)
+        self.assertIn("cp app/dnyaos-media-center", script)
+        self.assertIn("chmod 0755 config/includes.chroot/usr/local/bin/dnyaos-media-center", script)
+        self.assertIn("python3-gi", packages)
+        self.assertIn("gir1.2-gtk-3.0", packages)
+
+    def test_media_control_dock_item_has_matching_launcher(self):
+        dock = self.read("theme/plank-launchers/media-controls.dockitem")
+        self.assertIn("Launcher=file:///usr/share/applications/dnyaos-media-center.desktop", dock)
+        self.assertTrue((ROOT / "launchers" / "dnyaos-media-center.desktop").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,73 @@
+#!/usr/bin/python3
+"""Small GTK media remote for MPRIS-compatible players."""
+import subprocess
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+
+class MediaRemote(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="DnyaOS Media")
+        self.set_default_size(420, 210)
+        self.set_border_width(20)
+        self.set_resizable(False)
+        self.connect("destroy", Gtk.main_quit)
+        css = b"""
+        window { background: #091522; color: #e8f6ff; }
+        label { color: #e8f6ff; }
+        button { background: #142c40; color: #e8f6ff; border: 1px solid #287e9c; border-radius: 10px; padding: 9px 14px; }
+        button:hover { background: #1b4961; }
+        """
+        provider = Gtk.CssProvider()
+        provider.load_from_data(css)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        self.add(root)
+        heading = Gtk.Label()
+        heading.set_markup('<span foreground="#36cfff" weight="bold" size="large">DNYAOS  /  MEDIA CONTROL</span>')
+        root.pack_start(heading, False, False, 0)
+        self.track = Gtk.Label(label="No media playing")
+        self.track.set_line_wrap(True)
+        root.pack_start(self.track, True, True, 0)
+        controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        root.pack_start(controls, False, False, 0)
+        for label, action in (("⏮", "previous"), ("▶ / ⏸", "play-pause"), ("⏭", "next")):
+            button = Gtk.Button(label=label)
+            button.connect("clicked", self.control, action)
+            controls.pack_start(button, True, True, 0)
+        self.status = Gtk.Label(label="Playerctl · system media session")
+        root.pack_start(self.status, False, False, 0)
+        self.refresh()
+        GLib.timeout_add_seconds(2, self.refresh)
+
+    def command(self, *args):
+        try:
+            result = subprocess.run(
+                ["playerctl", *args], text=True, capture_output=True, timeout=2
+            )
+            return result.stdout.strip() if result.returncode == 0 else ""
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+
+    def refresh(self):
+        title = self.command("metadata", "--format", "{{title}}")
+        artist = self.command("metadata", "--format", "{{artist}}")
+        state = self.command("status")
+        if title or artist:
+            self.track.set_text(" — ".join(part for part in (title, artist) if part))
+            self.status.set_text("Now " + (state.lower() if state else "available"))
+        else:
+            self.track.set_text("Nothing is playing right now. Start audio in VLC or a supported browser.")
+            self.status.set_text("Waiting for a compatible media player")
+        return True
+
+    def control(self, _button, action):
+        self.command(action)
+        GLib.timeout_add(350, self.refresh)
+
+if __name__ == "__main__":
+    MediaRemote().show_all()
+    Gtk.main()

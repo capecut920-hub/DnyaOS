@@ -20,7 +20,8 @@ The workflow builds a Debian 13 (Trixie) amd64 live image with XFCE. Live-build 
 - Picom provides window shadows and supported transparency effects. XFWM4 compositing is disabled so two compositors do not compete.
 - Conky status panel with clock, uptime, CPU/RAM/disk usage, top processes and Playerctl media metadata.
 - VLC and Playerctl for local media playback and metadata where supported.
-- Firefox ESR shortcuts for WhatsApp Web, Snapchat Web and YouTube. These are web shortcuts, not standalone native apps.
+- A dedicated DnyaOS Media Controls dock/app launcher with previous, play/pause and next controls for MPRIS-compatible players. It is a controller, not a replacement for a music streaming service.
+- Firefox ESR shortcuts for WhatsApp Web, Snapchat Web and YouTube. These are web shortcuts, not standalone native apps; each opens in Firefox ESR. This keeps the image smaller and avoids brittle third-party wrappers. Browser services still require internet access and may change their own compatibility.
 
 The concept artwork is a design target; exact widget placement and visual effects depend on the desktop session, display resolution and hardware. A successful ISO build and boot-metadata check do not replace a real live-boot test on the target PC.
 
