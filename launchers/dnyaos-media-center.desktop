@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=DnyaOS Media Controls
+Comment=Control playback in VLC and compatible media players
+Exec=/usr/local/bin/dnyaos-media-center
+Icon=multimedia-player
+Terminal=false
+Categories=AudioVideo;Player;
