@@ -23,8 +23,9 @@ jobs:
       - name: Run regression tests
         run: |
           apt-get update
-          apt-get install -y python3
+          apt-get install -y python3 desktop-file-utils
           python3 -m unittest discover -s tests -p 'test_*.py' -v
+          desktop-file-validate app/*.desktop launchers/*.desktop
           bash -n ./build-dnyaos.sh ./tests/validate-config.sh
           bash ./tests/validate-config.sh
       - name: Build bootable ISO
