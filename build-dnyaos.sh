@@ -17,16 +17,28 @@ apt-get update
 apt-get install -y live-build debootstrap squashfs-tools xorriso git ca-certificates isolinux syslinux-common
 
 LIVE_BUILD_KERNEL_HELPER=/usr/lib/live/build/lb_chroot_linux-image
+LIVE_BUILD_KERNEL_HELPER_BACKUP=""
+restore_live_build_helper() {
+  if [[ -n "$LIVE_BUILD_KERNEL_HELPER_BACKUP" && -f "$LIVE_BUILD_KERNEL_HELPER_BACKUP" ]]; then
+    cp -a "$LIVE_BUILD_KERNEL_HELPER_BACKUP" "$LIVE_BUILD_KERNEL_HELPER"
+    rm -f "$LIVE_BUILD_KERNEL_HELPER_BACKUP"
+  fi
+}
 if [[ -f "$LIVE_BUILD_KERNEL_HELPER" ]]; then
+  LIVE_BUILD_KERNEL_HELPER_BACKUP=$(mktemp)
+  cp -a "$LIVE_BUILD_KERNEL_HELPER" "$LIVE_BUILD_KERNEL_HELPER_BACKUP"
+  trap restore_live_build_helper EXIT
   sed -i \
-    -e 's@/dists/${LB_PARENT_DISTRIBUTION}/Contents-@/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-@g' \
-    -e 's@/dists/${LB_DISTRIBUTION}/Contents-@/dists/${LB_DISTRIBUTION}/main/Contents-@g' \
+    -e 's@/dists/\${LB_PARENT_DISTRIBUTION}/Contents-@/dists/\${LB_PARENT_DISTRIBUTION}/main/Contents-@g' \
+    -e 's@/dists/\${LB_DISTRIBUTION}/Contents-@/dists/\${LB_DISTRIBUTION}/main/Contents-@g' \
     "$LIVE_BUILD_KERNEL_HELPER"
 fi
 
 echo "Preparing clean build configuration..."
 mkdir -p out
-lb clean --purge || true
+if [[ -d config ]]; then
+  lb clean --purge
+fi
 
 lb config \
   --mode debian \
@@ -48,9 +60,10 @@ lb config \
   --iso-volume "DNYAOS_LIVE"
 
 mkdir -p config/bootloaders
-cp -aL /usr/share/live/build/bootloaders/isolinux config/bootloaders/isolinux
-cp -aL /usr/share/live/build/bootloaders/syslinux_common config/bootloaders/syslinux_common
-cp -aL /usr/share/live/build/bootloaders/syslinux config/bootloaders/syslinux
+for bootloader in isolinux syslinux_common syslinux; do
+  rm -rf "config/bootloaders/$bootloader"
+  cp -aL "/usr/share/live/build/bootloaders/$bootloader" "config/bootloaders/$bootloader"
+done
 
 mkdir -p config/package-lists config/includes.chroot/etc/skel/Desktop config/includes.chroot/etc/skel/.config/autostart config/includes.chroot/etc/skel/.config/plank/dock1/launchers config/includes.chroot/usr/local/bin \
   config/includes.chroot/usr/share/applications \
@@ -87,6 +100,7 @@ cp launchers/*.desktop config/includes.chroot/usr/share/applications/
 cp launchers/*.desktop config/includes.chroot/etc/skel/Desktop/
 chmod 0755 config/includes.chroot/etc/skel/Desktop/*.desktop
 
+rm -f out/DnyaOS-live-amd64.iso out/DnyaOS-live-amd64.iso.sha256
 lb build
 test -s live-image-amd64.hybrid.iso
 mv -f live-image-amd64.hybrid.iso out/DnyaOS-live-amd64.iso

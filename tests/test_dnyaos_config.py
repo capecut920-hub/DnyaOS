@@ -152,5 +152,42 @@ class DnyaOSDesktopConfigTests(unittest.TestCase):
         self.assertTrue((ROOT / "launchers" / "dnyaos-media-center.desktop").is_file())
 
 
+    def test_every_app_and_launcher_desktop_entry_is_well_formed(self):
+        desktop_files = sorted((ROOT / "app").glob("*.desktop")) + sorted((ROOT / "launchers").glob("*.desktop"))
+        self.assertGreaterEqual(len(desktop_files), 10)
+        for path in desktop_files:
+            with self.subTest(desktop_file=path.relative_to(ROOT).as_posix()):
+                parser = configparser.ConfigParser(interpolation=None, strict=False)
+                parser.read(path, encoding="utf-8")
+                self.assertIn("Desktop Entry", parser)
+                entry = parser["Desktop Entry"]
+                self.assertEqual(entry.get("Type"), "Application")
+                self.assertTrue(entry.get("Name", "").strip())
+                self.assertTrue(entry.get("Exec", "").strip())
+
+    def test_all_theme_xml_and_svg_files_are_well_formed(self):
+        for path in sorted((ROOT / "theme").glob("*.xml")) + sorted((ROOT / "theme").glob("*.svg")):
+            with self.subTest(asset=path.name):
+                ET.parse(path)
+
+    def test_package_list_has_no_duplicate_package_entries(self):
+        packages = [
+            line.strip()
+            for line in self.read("package-lists/dnyaos.list.chroot").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        self.assertEqual(len(packages), len(set(packages)))
+
+    def test_build_script_restores_temporary_live_build_patch(self):
+        script = self.read("build-dnyaos.sh")
+        self.assertIn("restore_live_build_helper", script)
+        self.assertIn("trap restore_live_build_helper EXIT", script)
+        self.assertNotIn("lb clean --purge || true", script)
+
+    def test_build_removes_stale_iso_before_starting(self):
+        script = self.read("build-dnyaos.sh")
+        self.assertIn("rm -f out/DnyaOS-live-amd64.iso out/DnyaOS-live-amd64.iso.sha256", script)
+
+
 if __name__ == "__main__":
     unittest.main()
